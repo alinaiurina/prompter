@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Суфлёр">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Суфлёр</title>
+<style>
+:root{--y:#ffd60a;--bg:#000;--fg:#fff;--mut:#8e8e93;--card:#1c1c1e;--line:#2c2c2e;--red:#ff3b30;--green:#30d158}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+button:active{opacity:.6}
+button.pri{background:var(--y);color:#000;border-color:var(--y);font-weight:600}
+button.dan{color:var(--red)}
+input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+textarea{min-height:55vh;resize:vertical;line-height:1.45}
+.hide{display:none!important}
+.view{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+/* ---------- library ---------- */
+#lib{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#lib h1{font-size:30px;margin:4px 0 14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.item .t{font-size:18px;font-weight:600;margin-bottom:4px;word-break:break-word}
+.item .s{font-size:13px;color:var(--mut);margin-bottom:10px}
+.item .b{display:flex;gap:6px;flex-wrap:wrap}
+.item .b button{padding:7px 11px;font-size:14px}
+.item.shot{opacity:.42}
+.item.shot .t::after{content:"  ✓ снято";color:var(--green);font-size:13px;font-weight:500}
+#status{font-size:13px;color:var(--mut);margin-top:18px;line-height:1.5}
+#status.ok{color:var(--green)} #status.err{color:var(--red)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.foot button{font-size:13px;padding:7px 10px}
+.ver{font-size:11px;color:#48484a;margin-top:14px}
+.empty{color:var(--mut);padding:20px 4px;line-height:1.5}
+/* ---------- editor ---------- */
+#edit{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#edit .row{display:flex;gap:8px;margin:12px 0}
+#edit .hint{font-size:13px;color:var(--mut);line-height:1.5}
+/* ---------- reader ---------- */
+#read{overflow:hidden;background:#000;touch-action:none}
+#selfvid{position:absolute;background:#000;object-fit:contain;transform:scaleX(-1);z-index:1}
+#selfvid.mini{right:10px;width:34vw;max-width:220px;height:auto;aspect-ratio:auto;border-radius:12px;border:1px solid #333}
+#selfvid.full{left:0;top:0;width:100%;height:100%;border:0;border-radius:0;z-index:0}
+#selfvid.off{opacity:0;width:2px;height:2px;left:0;top:0;pointer-events:none}
+#win{position:absolute;left:0;right:0;top:0;overflow:hidden;z-index:2;background:#000}
+#read.fullself #win{background:rgba(0,0,0,.55)}
+#txt{position:absolute;left:0;right:0;top:0;padding:0 18px;will-change:transform}
+#txt .ln{line-height:1.22;font-weight:600;word-break:break-word}
+#txt .gap{height:.45em}
+#txt .sub{font-size:.42em;color:#64d2ff;font-weight:500;letter-spacing:.02em;text-transform:uppercase;margin:.4em 0 .2em;line-height:1.3}
+#txt .yl{color:var(--y)}
+#txt .nt{font-size:.46em;color:var(--mut);font-weight:400;line-height:1.3;vertical-align:middle}
+#txt .end{color:#48484a;font-size:.5em;text-align:center;padding:1em 0}
+#band{position:absolute;left:0;right:0;background:rgba(255,214,10,.13);border-top:2px solid rgba(255,214,10,.55);border-bottom:2px solid rgba(255,214,10,.25);pointer-events:none;z-index:3}
+#band::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);border:11px solid transparent;border-left:14px solid var(--y)}
+#bar{position:absolute;left:0;right:0;z-index:4;display:flex;flex-wrap:wrap;gap:6px;padding:8px 62px 8px 8px;align-items:center;justify-content:center}
+#bar button{padding:8px 10px;font-size:15px;min-width:40px;background:rgba(28,28,30,.92)}
+#bar .val{font-size:14px;color:var(--y);min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+#bar .grp{display:flex;align-items:center;gap:4px}
+#more{position:absolute;z-index:5;right:8px;padding:6px 12px;font-size:20px;background:rgba(28,28,30,.92)}
+#recbtn{position:absolute;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:5px solid #fff;background:transparent;padding:0}
+#recbtn::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--red);transition:all .2s}
+#recbtn.on::after{inset:22px;border-radius:8px}
+#rectime{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 114px);color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;font-size:17px}
+#frameinfo{position:absolute;z-index:5;left:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:11px;color:#636366}
+#count{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;font-size:42vw;font-weight:800;color:#fff;text-shadow:0 0 30px #000;pointer-events:none}
+#after{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+#after video{max-width:88vw;max-height:42vh;border-radius:12px;background:#111}
+#after button{width:min(320px,86vw);padding:14px;font-size:17px}
+#after .fn{font-size:12px;color:var(--mut);text-align:center;word-break:break-all}
+#camerr{position:absolute;z-index:6;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 120px);color:var(--red);font-size:13px;text-align:center}
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+#modal .box{background:var(--card);border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center}
+#modal canvas{background:#fff;border-radius:10px;padding:0;width:280px;height:280px;image-rendering:pixelated}
+#modal p{color:var(--mut);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ================= LIBRARY ================= -->
+<div id="lib" class="view">
+  <h1>Суфлёр</h1>
+  <div class="tools">
+    <button class="pri" id="bNew">+ Текст</button>
+    <button id="bOpen">Открыть файлы .txt / .md</button>
+    <input type="file" id="fileIn" accept=".txt,.md,text/plain,text/markdown" multiple class="hide">
+  </div>
+  <div id="list"></div>
+  <div id="status">Синхронизация не подключена</div>
+  <div class="foot">
+    <button id="bSync" class="hide">↻ Синхронизировать</button>
+    <button id="bPhone" class="hide">Подключить телефон</button>
+    <button id="bCopy" class="hide">Скопировать подключение для приложения</button>
+    <button id="bPaste" class="hide">Вставить подключение</button>
+    <button id="bUnlink" class="hide dan">Отключить синхронизацию</button>
+  </div>
+  <div class="ver" id="ver"></div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="edit" class="view hide">
+  <input id="eTitle" placeholder="Название">
+  <div class="row"><button class="pri" id="eSave">Сохранить</button><button id="eCancel">Отмена</button></div>
+  <textarea id="eBody" placeholder="Текст сценария"></textarea>
+  <p class="hint"># в начале строки — подзаголовок (не читается)<br>[в квадратных скобках] — выделить жёлтым<br>(длинные пометки в скобках) и (В КАДРЕ: …) — мелко серым</p>
+</div>
+
+<!-- ================= READER ================= -->
+<div id="read" class="view hide">
+  <video id="selfvid" class="mini" playsinline muted autoplay></video>
+  <div id="win"><div id="txt"></div><div id="band"></div></div>
+  <button id="more">⋯</button>
+  <div id="bar">
+    <button id="rBack">✕ Тексты</button>
+    <button id="rTop">⏮ В начало</button>
+    <button id="rPlay">▶</button>
+    <span class="grp"><button id="sMinus">−</button><span class="val" id="sVal">6</span><button id="sPlus">+</button></span>
+    <span class="grp"><button id="fMinus">A−</button><button id="fPlus">A+</button></span>
+    <span class="grp"><button id="hUp">▲</button><button id="hDown">▼</button></span>
+    <button id="rMirror">Зеркало</button>
+    <button id="rCam">Камера вкл</button>
+    <button id="rSelf">Я: окно</button>
+    <button id="rFrame">Кадр: как камера</button>
+  </div>
+  <div id="camerr" class="hide"></div>
+  <div id="rectime" class="hide">0:00</div>
+  <button id="recbtn" aria-label="Запись"></button>
+  <div id="frameinfo"></div>
+  <div id="count" class="hide"></div>
+  <div id="after" class="hide">
+    <video id="afterVid" playsinline controls></video>
+    <div class="fn" id="afterName"></div>
+    <button class="pri" id="aSave">Сохранить видео</button>
+    <a id="aDl" class="hide"></a>
+    <button id="aAgain">Ещё дубль</button>
+    <button id="aShot">✓ Отметить «снято»</button>
+    <button id="aLib">К текстам</button>
+  </div>
+</div>
+
+<div id="modal" class="hide"><div class="box" id="mbox"></div></div>
+
+<script>
+"use strict";
+const VERSION = "1.1";
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+$("ver").textContent = "Суфлёр " + VERSION;
+
+/* ============================================================
+   DATA
+   ============================================================ */
+let texts = LS.get("prompter.texts", []);
+let S = Object.assign({speed:6, font:46, winH:0.40, mirror:false, cam:true, self:"mini", frame:"camera", barHidden:false},
+                      LS.get("prompter.settings", {}));
+const saveS = () => LS.set("prompter.settings", S);
+const saveTexts = () => LS.set("prompter.texts", texts);
+const newId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const live = () => texts.filter(t => !t.deleted);
+const byId = id => texts.find(t => t.id === id);
+
+function touch(t){ t.updated = Date.now(); saveTexts(); renderList(); scheduleSync(); }
+function upsertByTitle(title, body){
+  let t = live().find(x => x.title.trim().toLowerCase() === title.trim().toLowerCase());
+  if (t){ if (t.body !== body){ t.body = body; touch(t); } }
+  else { t = {id:newId(), title, body, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
+  return t;
+}
+
+/* ============================================================
+   LIBRARY
+   ============================================================ */
+function fmtDate(ms){ const d = new Date(ms); return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
+function renderList(){
+  const L = live().sort((a,b) => (!!a.shot - !!b.shot) || a.title.localeCompare(b.title, "ru", {numeric:true, sensitivity:"base"}));
+  const box = $("list"); box.innerHTML = "";
+  if (!L.length){ box.innerHTML = '<div class="empty">Текстов пока нет. Нажмите «+ Текст» или откройте файлы.</div>'; return; }
+  for (const t of L){
+    const el = document.createElement("div");
+    el.className = "item" + (t.shot ? " shot" : "");
+    const words = (t.body || "").split(/\s+/).filter(Boolean).length;
+    el.innerHTML = '<div class="t"></div><div class="s"></div><div class="b">' +
+      '<button class="pri" data-a="read">Читать</button><button data-a="edit">Изменить</button>' +
+      '<button data-a="shot"></button><button class="dan" data-a="del">Удалить</button></div>';
+    el.querySelector(".t").textContent = t.title || "Без названия";
+    el.querySelector(".s").textContent = words + " слов · ~" + Math.max(1, Math.round(words / 130)) + " мин" +
+      (t.shot ? " · снято " + fmtDate(typeof t.shot === "number" ? t.shot : t.updated) : "");
+    el.querySelector('[data-a="shot"]').textContent = t.shot ? "Не снято" : "Снято";
+    el.onclick = e => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === "read") openReader(t.id);
+      if (a === "edit") openEditor(t.id);
+      if (a === "shot"){ t.shot = t.shot ? false : Date.now(); touch(t); }
+      if (a === "del" && confirm("Удалить «" + t.title + "»?")){ t.deleted = true; t.body = ""; touch(t); }
+    };
+    box.appendChild(el);
+  }
+}
+$("bNew").onclick = () => openEditor(null);
+$("bOpen").onclick = () => $("fileIn").click();
+$("fileIn").onchange = async e => {
+  for (const f of e.target.files){
+    const body = (await f.text()).replace(/\r\n?/g, "\n").trim();
+    upsertByTitle(f.name.replace(/\.(txt|md)$/i, ""), body);
+  }
+  e.target.value = "";
+};
+
+/* ============================================================
+   EDITOR
+   ============================================================ */
+let editId = null;
+function show(v){ for (const id of ["lib","edit","read"]) $(id).classList.toggle("hide", id !== v); }
+function openEditor(id){
+  editId = id; const t = id ? byId(id) : null;
+  $("eTitle").value = t ? t.title : ""; $("eBody").value = t ? t.body : "";
+  show("edit"); if (!t) $("eTitle").focus();
+}
+$("eCancel").onclick = () => show("lib");
+$("eSave").onclick = () => {
+  const title = $("eTitle").value.trim() || "Без названия", body = $("eBody").value.replace(/\r\n?/g, "\n");
+  if (editId){ const t = byId(editId); t.title = title; t.body = body; touch(t); }
+  else { const t = {id:newId(), title, body, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
+  show("lib");
+};
+
+/* ============================================================
+   MARKUP
+   ============================================================ */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderLine(line){
+  let h = esc(line);
+  h = h.replace(/\[([^\]\n]+)\]/g, '<span class="yl">$1</span>');
+  h = h.replace(/\(([^()\n]*)\)/g, (m, inner) =>
+    (/^\s*В\s+КАДРЕ/i.test(inner) || inner.length > 24) ? '<span class="nt">(' + inner + ')</span>' : m);
+  return h;
+}
+function renderText(body){
+  const out = [];
+  for (const raw of (body || "").split("\n")){
+    const line = raw.trim();
+    if (!line) out.push('<div class="gap"></div>');
+    else if (line.startsWith("#")) out.push('<div class="sub">' + esc(line.replace(/^#+\s*/, "")) + '</div>');
+    else out.push('<div class="ln">' + renderLine(line) + '</div>');
+  }
+  out.push('<div class="end">— конец —</div>');
+  return out.join("");
+}
+
+/* ============================================================
+   READER: layout + scrolling
+   ============================================================ */
+let curId = null, pos = 0, playing = false, lastT = 0, maxPos = 0;
+const txt = $("txt"), win = $("win");
+
+function layout(){
+  const vh = window.innerHeight, vw = window.innerWidth;
+  const safeTop = safeInsetTop();
+  const h = Math.round(vh * S.winH);
+  win.style.height = h + "px";
+  txt.style.fontSize = S.font + "px";
+  txt.style.paddingTop = safeTop + "px";
+  txt.style.paddingBottom = h + "px";
+  const lh = S.font * 1.22;
+  const band = $("band"); band.style.top = (safeTop - 3) + "px"; band.style.height = (lh + 6) + "px";
+  const bar = $("bar"); bar.style.top = (h + 4) + "px";
+  $("more").style.top = (h + 6) + "px";
+  bar.classList.toggle("hide", S.barHidden);
+  const sv = $("selfvid");
+  sv.className = !S.cam ? "off" : S.self === "full" ? "full" : S.self === "off" ? "off" : "mini";
+  if (sv.className === "mini") sv.style.top = (h + (S.barHidden ? 50 : bar.offsetHeight + 10)) + "px"; else sv.style.top = "";
+  $("read").classList.toggle("fullself", S.cam && S.self === "full");
+  maxPos = Math.max(0, txt.scrollHeight - h);
+  applyPos();
+  updateBar();
+}
+function safeInsetTop(){
+  const p = document.createElement("div");
+  p.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden";
+  document.body.appendChild(p); const v = p.offsetHeight; p.remove();
+  return Math.max(6, v);
+}
+function applyPos(){
+  pos = Math.min(Math.max(0, pos), maxPos);
+  txt.style.transform = "translateY(" + (-pos).toFixed(1) + "px)" + (S.mirror ? " scaleX(-1)" : "");
+}
+function tick(t){
+  if (playing){
+    const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
+    pos += dt * S.speed * S.font * 0.09;
+    if (pos >= maxPos){ pos = maxPos; setPlaying(false); }
+    applyPos();
+  }
+  lastT = t;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function setPlaying(v){ playing = v; lastT = 0; $("rPlay").textContent = v ? "❚❚" : "▶"; }
+function updateBar(){
+  $("sVal").textContent = S.speed;
+  $("rMirror").style.color = S.mirror ? "var(--y)" : "";
+  $("rCam").textContent = S.cam ? "Камера вкл" : "Камера выкл";
+  $("rSelf").textContent = "Я: " + ({mini:"окно", off:"скрыть", full:"весь экран"}[S.self]);
+  $("rFrame").textContent = "Кадр: " + (S.frame === "916" ? "9:16" : "как камера");
+  for (const id of ["rSelf","rFrame","recbtn"]) $(id).classList.toggle("hide", !S.cam);
+  $("frameinfo").classList.toggle("hide", !S.cam);
+}
+
+function openReader(id){
+  curId = id; const t = byId(id);
+  txt.innerHTML = renderText(t.body);
+  pos = 0; setPlaying(false);
+  show("read"); layout();
+  if (S.cam) startCam(); else stopCam();
+  keepAwake();
+}
+function closeReader(){
+  if (recorder && recorder.state !== "inactive") return;
+  setPlaying(false); stopCam(); show("lib"); renderList();
+}
+
+// touch: tap = pause/play, drag = scroll
+let dragY = null, dragPos = 0, moved = false;
+win.addEventListener("pointerdown", e => { dragY = e.clientY; dragPos = pos; moved = false; win.setPointerCapture(e.pointerId); });
+win.addEventListener("pointermove", e => {
+  if (dragY == null) return;
+  const dy = e.clientY - dragY;
+  if (Math.abs(dy) > 8) moved = true;
+  if (moved){ pos = dragPos - dy; applyPos(); }
+});
+win.addEventListener("pointerup", () => { if (dragY != null && !moved) setPlaying(!playing); dragY = null; });
+win.addEventListener("pointercancel", () => { dragY = null; });
+win.addEventListener("wheel", e => { pos += e.deltaY; applyPos(); e.preventDefault(); }, {passive:false});
+
+$("rBack").onclick = closeReader;
+$("rTop").onclick = () => { pos = 0; applyPos(); };
+$("rPlay").onclick = () => setPlaying(!playing);
+$("sMinus").onclick = () => { S.speed = Math.max(1, S.speed - 1); saveS(); updateBar(); };
+$("sPlus").onclick = () => { S.speed = Math.min(20, S.speed + 1); saveS(); updateBar(); };
+$("fMinus").onclick = () => { S.font = Math.max(20, S.font - 4); saveS(); keepLine(layout); };
+$("fPlus").onclick = () => { S.font = Math.min(130, S.font + 4); saveS(); keepLine(layout); };
+$("hUp").onclick = () => { S.winH = Math.max(0.15, +(S.winH - 0.05).toFixed(2)); saveS(); layout(); };
+$("hDown").onclick = () => { S.winH = Math.min(0.92, +(S.winH + 0.05).toFixed(2)); saveS(); layout(); };
+$("rMirror").onclick = () => { S.mirror = !S.mirror; saveS(); applyPos(); updateBar(); };
+$("rCam").onclick = () => { if (isRec()) return; S.cam = !S.cam; saveS(); layout(); S.cam ? startCam() : stopCam(); };
+$("rSelf").onclick = () => { S.self = {mini:"off", off:"full", full:"mini"}[S.self]; saveS(); layout(); };
+$("rFrame").onclick = () => { if (isRec()) return; S.frame = S.frame === "916" ? "camera" : "916"; saveS(); updateBar(); updateFrameInfo(); };
+$("more").onclick = () => { S.barHidden = !S.barHidden; saveS(); layout(); };
+function keepLine(fn){ const r = maxPos ? pos / maxPos : 0; fn(); pos = r * maxPos; applyPos(); }
+window.addEventListener("resize", () => { if (!$("read").classList.contains("hide")) keepLine(layout); updateFrameInfo(); });
+
+/* ============================================================
+   WAKE LOCK
+   ============================================================ */
+let wakeLock = null;
+async function keepAwake(){
+  try{ if ("wakeLock" in navigator && document.visibilityState === "visible" && !wakeLock){
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } }catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ keepAwake(); syncNow(); } });
+keepAwake();
+document.addEventListener("click", keepAwake, {once:false, passive:true});
+
+/* ============================================================
+   CAMERA + RECORDING
+   ============================================================ */
+let stream = null, recorder = null, chunks = [], recStart = 0, recTimer = null, lastFile = null, canvasLoop = null;
+const sv = $("selfvid");
+const isRec = () => !!(recorder && recorder.state !== "inactive") || !$("count").classList.contains("hide");
+
+async function startCam(){
+  $("camerr").classList.add("hide");
+  if (stream) return;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user", width:{ideal:1920}, height:{ideal:1080}, frameRate:{ideal:30}},
+      audio:{echoCancellation:true, noiseSuppression:true}
+    });
+    sv.srcObject = stream; await sv.play().catch(()=>{});
+    sv.onloadedmetadata = updateFrameInfo; sv.onresize = updateFrameInfo;
+    setTimeout(updateFrameInfo, 600);
+  }catch(e){
+    stream = null;
+    $("camerr").textContent = "Камера недоступна: " + (e.name || e.message) + ". Разрешите камеру и микрофон в настройках Safari или включите «Камера выкл».";
+    $("camerr").classList.remove("hide");
+  }
+}
+function stopCam(){
+  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  sv.srcObject = null;
+}
+function outSize(){
+  const w = sv.videoWidth, h = sv.videoHeight;
+  if (S.frame !== "916") return [w, h];
+  return window.innerWidth > window.innerHeight ? [1920, 1080] : [1080, 1920];
+}
+function updateFrameInfo(){
+  if (!sv.videoWidth){ $("frameinfo").textContent = ""; return; }
+  const [w, h] = outSize();
+  $("frameinfo").textContent = "камера " + sv.videoWidth + "×" + sv.videoHeight + " · кадр " + w + "×" + h;
+}
+function pickMime(){
+  const c = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  if (!window.MediaRecorder) return null;
+  for (const m of c) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+  return "";
+}
+function recordStream(){
+  if (S.frame !== "916") return stream;
+  const [W, H] = outSize();
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const draw = () => {
+    const vw = sv.videoWidth, vh = sv.videoHeight;
+    if (vw && vh){
+      const ta = W / H, sa = vw / vh;
+      let sw = vw, sh = vh, sx = 0, sy = 0;
+      if (sa > ta){ sw = vh * ta; sx = (vw - sw) / 2; } else { sh = vw / ta; sy = (vh - sh) / 2; }
+      ctx.drawImage(sv, sx, sy, sw, sh, 0, 0, W, H);
+    }
+    canvasLoop = requestAnimationFrame(draw);
+  };
+  draw();
+  const cs = cv.captureStream(30);
+  stream.getAudioTracks().forEach(t => cs.addTrack(t));
+  return cs;
+}
+$("recbtn").onclick = async () => {
+  if (recorder && recorder.state === "recording"){ recorder.stop(); return; }
+  if (!$("count").classList.contains("hide")) return;
+  if (!stream){ await startCam(); if (!stream) return; }
+  const mime = pickMime();
+  if (mime === null){ alert("Этот браузер не умеет записывать видео."); return; }
+  setPlaying(false);
+  const c = $("count"); c.classList.remove("hide");
+  for (const n of [3, 2, 1]){ c.textContent = n; await new Promise(r => setTimeout(r, 1000)); }
+  c.classList.add("hide");
+  chunks = [];
+  const rs = recordStream();
+  try{
+    recorder = new MediaRecorder(rs, Object.assign({videoBitsPerSecond:8000000, audioBitsPerSecond:128000}, mime ? {mimeType:mime} : {}));
+  }catch(e){ recorder = new MediaRecorder(rs); }
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = finishRec;
+  recorder.start(1000);
+  recStart = Date.now();
+  $("recbtn").classList.add("on"); $("rectime").classList.remove("hide");
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); $("rectime").textContent = "● " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 250);
+  setPlaying(true);
+};
+function fileName(ext){
+  const t = byId(curId), d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  const stamp = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "-" + p(d.getMinutes());
+  const name = ((t && t.title) || "Суфлёр").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return name + " " + stamp + "." + ext;
+}
+function finishRec(){
+  clearInterval(recTimer); if (canvasLoop) cancelAnimationFrame(canvasLoop); canvasLoop = null;
+  $("recbtn").classList.remove("on"); $("rectime").classList.add("hide");
+  setPlaying(false);
+  const type = (recorder && recorder.mimeType) || (chunks[0] && chunks[0].type) || "video/mp4";
+  const ext = /webm/.test(type) ? "webm" : "mp4";
+  const blob = new Blob(chunks, {type: type.split(";")[0]});
+  lastFile = new File([blob], fileName(ext), {type: blob.type});
+  const url = URL.createObjectURL(blob);
+  $("afterVid").src = url; $("afterName").textContent = lastFile.name;
+  const a = $("aDl"); a.href = url; a.download = lastFile.name;
+  const t = byId(curId); $("aShot").textContent = t && t.shot ? "✓ Уже отмечено «снято»" : "✓ Отметить «снято»";
+  $("after").classList.remove("hide");
+}
+$("aSave").onclick = async () => {
+  if (!lastFile) return;
+  try{
+    if (navigator.canShare && navigator.canShare({files:[lastFile]})){ await navigator.share({files:[lastFile], title:lastFile.name}); return; }
+  }catch(e){ if (e.name === "AbortError") return; }
+  $("aDl").click();
+};
+function closeAfter(){ $("after").classList.add("hide"); const v = $("afterVid"); v.pause(); if (v.src) URL.revokeObjectURL(v.src); v.removeAttribute("src"); }
+$("aAgain").onclick = () => { closeAfter(); pos = 0; applyPos(); };
+$("aShot").onclick = () => { const t = byId(curId); if (t && !t.shot){ t.shot = Date.now(); touch(t); } $("aShot").textContent = "✓ Отмечено «снято»"; };
+$("aLib").onclick = () => { closeAfter(); closeReader(); };
+
+/* ============================================================
+   SYNC (GitHub, private repo, texts.json)
+   ============================================================ */
+const defaultRepo = () => {
+  const h = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  return (h ? h[1] : "") + "/prompter-texts";
+};
+let token = LS.get("prompter.token", "");
+let repo = LS.get("prompter.repo", "") || defaultRepo();
+(function readHash(){
+  if (!location.hash) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const k = p.get("k"), r = p.get("r");
+  if (k){ token = k.trim(); LS.set("prompter.token", token); }
+  if (r){ repo = r.trim(); LS.set("prompter.repo", repo); }
+  if (k || r) history.replaceState(null, "", location.pathname + location.search);
+})();
+const API = () => "https://api.github.com/repos/" + repo + "/contents/texts.json";
+const hdr = () => ({"Authorization":"Bearer " + token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"});
+function b64enc(str){ const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64dec(b64){ const s = atob(b64.replace(/\s/g, "")); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+function mergeLists(a, b){
+  const m = new Map();
+  for (const t of [...a, ...b]){ if (!t || !t.id) continue; const o = m.get(t.id); if (!o || (+t.updated || 0) > (+o.updated || 0)) m.set(t.id, t); }
+  return [...m.values()].sort((x, y) => x.id < y.id ? -1 : 1);
+}
+const canon = l => JSON.stringify([...l].sort((x, y) => x.id < y.id ? -1 : 1));
+function setStatus(msg, cls){ const s = $("status"); s.textContent = msg; s.className = cls || ""; }
+function refreshSyncButtons(){
+  const on = !!token;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const touchDev = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  $("bSync").classList.toggle("hide", !on);
+  $("bUnlink").classList.toggle("hide", !on);
+  $("bPhone").classList.toggle("hide", !on || touchDev);
+  $("bCopy").classList.toggle("hide", !on || !touchDev || standalone);
+  $("bPaste").classList.toggle("hide", on);
+}
+let syncing = false, again = false, syncTimer = null;
+function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 700); }
+async function syncNow(){
+  if (!token){ setStatus("Синхронизация не подключена"); refreshSyncButtons(); return; }
+  if (syncing){ again = true; return; }
+  syncing = true;
+  try{
+    for (let attempt = 0; attempt < 4; attempt++){
+      const r = await fetch(API(), {headers:hdr(), cache:"no-store"});
+      let remote = [], sha = null;
+      if (r.status === 200){ const j = await r.json(); sha = j.sha; remote = j.content ? JSON.parse(b64dec(j.content) || "[]") : []; }
+      else if (r.status !== 404) throw new Error(r.status === 401 ? "токен не подходит (401)" : r.status === 403 ? "нет доступа (403)" : "GitHub ответил " + r.status);
+      if (!Array.isArray(remote)) remote = [];
+      const merged = mergeLists(texts, remote);
+      texts = merged; saveTexts();
+      if (!$("lib").classList.contains("hide")) renderList();
+      if (canon(merged) === canon(remote) && sha){ break; }
+      const body = {message:"Суфлёр: тексты обновлены", content:b64enc(JSON.stringify(merged, null, 1))};
+      if (sha) body.sha = sha;
+      const p = await fetch(API(), {method:"PUT", headers:Object.assign({"Content-Type":"application/json"}, hdr()), body:JSON.stringify(body)});
+      if (p.ok) break;
+      if ((p.status === 409 || p.status === 422) && attempt < 3) continue;
+      if (p.status === 404) throw new Error("репозиторий " + repo + " не найден или у токена нет доступа");
+      throw new Error("не удалось сохранить (" + p.status + ")");
+    }
+    const t = new Date();
+    setStatus("Синхронизация подключена · " + t.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), "ok");
+  }catch(e){
+    setStatus("Ошибка синхронизации: " + (e.message || e) + (navigator.onLine ? "" : " (нет интернета)"), "err");
+  }finally{
+    syncing = false; refreshSyncButtons();
+    if (again){ again = false; scheduleSync(); }
+  }
+}
+setInterval(() => { if (document.visibilityState === "visible" && $("read").classList.contains("hide")) syncNow(); }, 60000);
+window.addEventListener("online", syncNow);
+
+const connectLink = () => location.origin + location.pathname + "#k=" + encodeURIComponent(token) + "&r=" + encodeURIComponent(repo);
+$("bSync").onclick = syncNow;
+$("bUnlink").onclick = () => { if (!confirm("Отключить синхронизацию на этом устройстве? Тексты останутся.")) return; token = ""; localStorage.removeItem("prompter.token"); syncNow(); };
+$("bCopy").onclick = async () => {
+  try{ await navigator.clipboard.writeText(connectLink()); alert("Скопировано. Откройте Суфлёр с экрана «Домой» и нажмите «Вставить подключение»."); }
+  catch(e){ alert("Не получилось скопировать."); }
+};
+$("bPaste").onclick = async () => {
+  let s = "";
+  try{ s = await navigator.clipboard.readText(); }catch(e){ s = prompt("Вставьте ссылку подключения") || ""; }
+  const m = s.match(/#(.+)$/); if (!m){ alert("В буфере нет ссылки подключения."); return; }
+  const p = new URLSearchParams(m[1]);
+  if (!p.get("k")){ alert("В буфере нет ссылки подключения."); return; }
+  token = p.get("k"); LS.set("prompter.token", token);
+  if (p.get("r")){ repo = p.get("r"); LS.set("prompter.repo", repo); }
+  try{ await navigator.clipboard.writeText(""); }catch(e){}
+  syncNow();
+};
+$("bPhone").onclick = () => {
+  const box = $("mbox");
+  box.innerHTML = '<h3 style="margin-top:0">Подключить телефон</h3><canvas id="qr"></canvas>' +
+    '<p>Наведите камеру iPhone на код и откройте ссылку в Safari. Ключ сохранится в телефоне и сразу исчезнет из адресной строки.</p>' +
+    '<button class="pri" id="mClose">Готово</button>';
+  $("modal").classList.remove("hide");
+  drawQR($("qr"), connectLink());
+  $("mClose").onclick = () => { $("modal").classList.add("hide"); box.innerHTML = ""; };
+};
+
+/* ============================================================
+   QR CODE (byte mode, ECC L, versions 1–20; own implementation)
+   ============================================================ */
+function qrMatrix(text){
+  const data = Array.from(new TextEncoder().encode(text));
+  const ECC = [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28];
+  const BLK = [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8];
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1;
+  for (; ver <= 20; ver++){ const cb = ver < 10 ? 8 : 16; if (4 + cb + data.length * 8 <= dataCw(ver) * 8) break; }
+  if (ver > 20) throw new Error("QR: слишком длинная ссылка");
+  // bits
+  const bits = [];
+  const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  const cap = dataCw(ver) * 8;
+  put(0, Math.min(4, cap - bits.length));
+  put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+  const cw = []; for (let i = 0; i < bits.length; i += 8){ let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  // Reed–Solomon
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+  const eccLen = ECC[ver], nb = BLK[ver];
+  const div = new Array(eccLen).fill(0); div[eccLen - 1] = 1;
+  let root = 1;
+  for (let i = 0; i < eccLen; i++){ for (let j = 0; j < eccLen; j++){ div[j] = mul(div[j], root); if (j + 1 < eccLen) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = d => { const r = new Array(eccLen).fill(0); for (const b of d){ const f = b ^ r.shift(); r.push(0); for (let i = 0; i < eccLen; i++) r[i] ^= mul(div[i], f); } return r; };
+  const raw = Math.floor(rawMods(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+  const blocks = [];
+  for (let i = 0, k = 0; i < nb; i++){
+    const d = cw.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1)); k += d.length;
+    const e = rem(d); if (i < nShort) d.push(0); blocks.push(d.concat(e));
+  }
+  const fin = [];
+  for (let i = 0; i < blocks[0].length; i++) for (let j = 0; j < blocks.length; j++) if (i !== shortLen - eccLen || j >= nShort) fin.push(blocks[j][i]);
+  // matrix
+  const size = ver * 4 + 17;
+  const M = [], F = [];
+  for (let y = 0; y < size; y++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+  const set = (x, y, v) => { M[y][x] = v; F[y][x] = true; };
+  for (let i = 0; i < size; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= size || y >= size) continue; const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  const al = [];
+  if (ver > 1){ const n = Math.floor(ver / 7) + 2; const step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2; al.push(6); for (let p = size - 7; al.length < n; p -= step) al.splice(1, 0, p); }
+  for (let i = 0; i < al.length; i++) for (let j = 0; j < al.length; j++){
+    if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  const drawFormat = mask => {
+    const d = (1 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412; const g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+    set(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7){
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++){ const v = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); }
+  }
+  let i = 0;
+  for (let right = size - 1; right >= 1; right -= 2){
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++){
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!F[y][x] && i < fin.length * 8){ M[y][x] = ((fin[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+  }
+  const maskFn = [(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && maskFn[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    for (let y = 0; y < size; y++){ let rc = 1, rr = 1; for (let x = 0; x < size; x++){ if (M[y][x]) dark++;
+      if (x){ if (M[y][x] === M[y][x-1]){ rc++; if (rc === 5) p += 3; else if (rc > 5) p++; } else rc = 1;
+              if (M[x][y] === M[x-1][y]){ rr++; if (rr === 5) p += 3; else if (rr > 5) p++; } else rr = 1; }
+      if (x && y && M[y][x] === M[y-1][x] && M[y][x] === M[y][x-1] && M[y][x] === M[y-1][x-1]) p += 3; } }
+    p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    return p;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++){ applyMask(m); drawFormat(m); const p = penalty(); if (p < bestP){ bestP = p; best = m; } applyMask(m); }
+  applyMask(best); drawFormat(best);
+  return M;
+}
+function drawQR(cv, text){
+  const M = qrMatrix(text), n = M.length, q = 4, sc = Math.floor(560 / (n + 2 * q));
+  cv.width = cv.height = (n + 2 * q) * sc;
+  const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = "#000";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x]) c.fillRect((x + q) * sc, (y + q) * sc, sc, sc);
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+renderList();
+refreshSyncButtons();
+syncNow();
+</script>
+</body>
+</html>
