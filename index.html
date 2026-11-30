@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Суфлёр">
+<meta name="apple-mobile-web-app-title" content="Teleprompter">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>Суфлёр</title>
+<title>Teleprompter</title>
 <style>
 :root{--y:#ffd60a;--bg:#000;--fg:#fff;--mut:#8e8e93;--card:#1c1c1e;--line:#2c2c2e;--red:#ff3b30;--green:#30d158}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -34,7 +34,7 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 .item .b{display:flex;gap:6px;flex-wrap:wrap}
 .item .b button{padding:7px 11px;font-size:14px}
 .item.shot{opacity:.42}
-.item.shot .t::after{content:"  ✓ снято";color:var(--green);font-size:13px;font-weight:500}
+.item.shot .t::after{content:"  ✓ recorded";color:var(--green);font-size:13px;font-weight:500}
 #status{font-size:13px;color:var(--mut);margin-top:18px;line-height:1.5}
 #status.ok{color:var(--green)} #status.err{color:var(--red)}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -89,30 +89,30 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 
 <!-- ================= LIBRARY ================= -->
 <div id="lib" class="view">
-  <h1>Суфлёр</h1>
+  <h1>Teleprompter</h1>
   <div class="tools">
-    <button class="pri" id="bNew">+ Текст</button>
-    <button id="bOpen">Открыть файлы .txt / .md</button>
+    <button class="pri" id="bNew">+ Script</button>
+    <button id="bOpen">Open .txt / .md files</button>
     <input type="file" id="fileIn" accept=".txt,.md,text/plain,text/markdown" multiple class="hide">
   </div>
   <div id="list"></div>
-  <div id="status">Синхронизация не подключена</div>
+  <div id="status">Sync not connected</div>
   <div class="foot">
-    <button id="bSync" class="hide">↻ Синхронизировать</button>
-    <button id="bPhone" class="hide">Подключить телефон</button>
-    <button id="bCopy" class="hide">Скопировать подключение для приложения</button>
-    <button id="bPaste" class="hide">Вставить подключение</button>
-    <button id="bUnlink" class="hide dan">Отключить синхронизацию</button>
+    <button id="bSync" class="hide">↻ Sync now</button>
+    <button id="bPhone" class="hide">Connect phone</button>
+    <button id="bCopy" class="hide">Copy connection for the app</button>
+    <button id="bPaste" class="hide">Paste connection</button>
+    <button id="bUnlink" class="hide dan">Disconnect sync</button>
   </div>
   <div class="ver" id="ver"></div>
 </div>
 
 <!-- ================= EDITOR ================= -->
 <div id="edit" class="view hide">
-  <input id="eTitle" placeholder="Название">
-  <div class="row"><button class="pri" id="eSave">Сохранить</button><button id="eCancel">Отмена</button></div>
-  <textarea id="eBody" placeholder="Текст сценария"></textarea>
-  <p class="hint"># в начале строки — подзаголовок (не читается)<br>[в квадратных скобках] — выделить жёлтым<br>(длинные пометки в скобках) и (В КАДРЕ: …) — мелко серым</p>
+  <input id="eTitle" placeholder="Title">
+  <div class="row"><button class="pri" id="eSave">Save</button><button id="eCancel">Cancel</button></div>
+  <textarea id="eBody" placeholder="Script text"></textarea>
+  <p class="hint"># at the start of a line: section label (not read aloud)<br>[square brackets]: highlighted in yellow<br>(long notes in brackets) and (ON SCREEN: …): small grey</p>
 </div>
 
 <!-- ================= READER ================= -->
@@ -121,30 +121,30 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
   <div id="win"><div id="txt"></div><div id="band"></div></div>
   <button id="more">⋯</button>
   <div id="bar">
-    <button id="rBack">✕ Тексты</button>
-    <button id="rTop">⏮ В начало</button>
+    <button id="rBack">✕ Scripts</button>
+    <button id="rTop">⏮ Top</button>
     <button id="rPlay">▶</button>
     <span class="grp"><button id="sMinus">−</button><span class="val" id="sVal">6</span><button id="sPlus">+</button></span>
     <span class="grp"><button id="fMinus">A−</button><button id="fPlus">A+</button></span>
     <span class="grp"><button id="hUp">▲</button><button id="hDown">▼</button></span>
-    <button id="rMirror">Зеркало</button>
-    <button id="rCam">Камера вкл</button>
-    <button id="rSelf">Я: окно</button>
-    <button id="rFrame">Кадр: как камера</button>
+    <button id="rMirror">Mirror</button>
+    <button id="rCam">Camera on</button>
+    <button id="rSelf">Me: window</button>
+    <button id="rFrame">Frame: as camera</button>
   </div>
   <div id="camerr" class="hide"></div>
   <div id="rectime" class="hide">0:00</div>
-  <button id="recbtn" aria-label="Запись"></button>
+  <button id="recbtn" aria-label="Record"></button>
   <div id="frameinfo"></div>
   <div id="count" class="hide"></div>
   <div id="after" class="hide">
     <video id="afterVid" playsinline controls></video>
     <div class="fn" id="afterName"></div>
-    <button class="pri" id="aSave">Сохранить видео</button>
+    <button class="pri" id="aSave">Save video</button>
     <a id="aDl" class="hide"></a>
-    <button id="aAgain">Ещё дубль</button>
-    <button id="aShot">✓ Отметить «снято»</button>
-    <button id="aLib">К текстам</button>
+    <button id="aAgain">Another take</button>
+    <button id="aShot">✓ Mark as recorded</button>
+    <button id="aLib">Back to scripts</button>
   </div>
 </div>
 
@@ -152,13 +152,13 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 
 <script>
 "use strict";
-const VERSION = "1.1";
+const VERSION = "1.2";
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-$("ver").textContent = "Суфлёр " + VERSION;
+$("ver").textContent = "Teleprompter " + VERSION;
 
 /* ============================================================
    DATA
@@ -183,28 +183,28 @@ function upsertByTitle(title, body){
 /* ============================================================
    LIBRARY
    ============================================================ */
-function fmtDate(ms){ const d = new Date(ms); return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
+function fmtDate(ms){ const d = new Date(ms); return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
 function renderList(){
-  const L = live().sort((a,b) => (!!a.shot - !!b.shot) || a.title.localeCompare(b.title, "ru", {numeric:true, sensitivity:"base"}));
+  const L = live().sort((a,b) => (!!a.shot - !!b.shot) || a.title.localeCompare(b.title, undefined, {numeric:true, sensitivity:"base"}));
   const box = $("list"); box.innerHTML = "";
-  if (!L.length){ box.innerHTML = '<div class="empty">Текстов пока нет. Нажмите «+ Текст» или откройте файлы.</div>'; return; }
+  if (!L.length){ box.innerHTML = '<div class="empty">No scripts yet. Tap “+ Script” or open files.</div>'; return; }
   for (const t of L){
     const el = document.createElement("div");
     el.className = "item" + (t.shot ? " shot" : "");
     const words = (t.body || "").split(/\s+/).filter(Boolean).length;
     el.innerHTML = '<div class="t"></div><div class="s"></div><div class="b">' +
-      '<button class="pri" data-a="read">Читать</button><button data-a="edit">Изменить</button>' +
-      '<button data-a="shot"></button><button class="dan" data-a="del">Удалить</button></div>';
-    el.querySelector(".t").textContent = t.title || "Без названия";
-    el.querySelector(".s").textContent = words + " слов · ~" + Math.max(1, Math.round(words / 130)) + " мин" +
-      (t.shot ? " · снято " + fmtDate(typeof t.shot === "number" ? t.shot : t.updated) : "");
-    el.querySelector('[data-a="shot"]').textContent = t.shot ? "Не снято" : "Снято";
+      '<button class="pri" data-a="read">Read</button><button data-a="edit">Edit</button>' +
+      '<button data-a="shot"></button><button class="dan" data-a="del">Delete</button></div>';
+    el.querySelector(".t").textContent = t.title || "Untitled";
+    el.querySelector(".s").textContent = words + " words · ~" + Math.max(1, Math.round(words / 130)) + " min" +
+      (t.shot ? " · recorded " + fmtDate(typeof t.shot === "number" ? t.shot : t.updated) : "");
+    el.querySelector('[data-a="shot"]').textContent = t.shot ? "Not recorded" : "Recorded";
     el.onclick = e => {
       const a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === "read") openReader(t.id);
       if (a === "edit") openEditor(t.id);
       if (a === "shot"){ t.shot = t.shot ? false : Date.now(); touch(t); }
-      if (a === "del" && confirm("Удалить «" + t.title + "»?")){ t.deleted = true; t.body = ""; touch(t); }
+      if (a === "del" && confirm("Delete “" + t.title + "”?")){ t.deleted = true; t.body = ""; touch(t); }
     };
     box.appendChild(el);
   }
@@ -231,7 +231,7 @@ function openEditor(id){
 }
 $("eCancel").onclick = () => show("lib");
 $("eSave").onclick = () => {
-  const title = $("eTitle").value.trim() || "Без названия", body = $("eBody").value.replace(/\r\n?/g, "\n");
+  const title = $("eTitle").value.trim() || "Untitled", body = $("eBody").value.replace(/\r\n?/g, "\n");
   if (editId){ const t = byId(editId); t.title = title; t.body = body; touch(t); }
   else { const t = {id:newId(), title, body, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
   show("lib");
@@ -245,7 +245,7 @@ function renderLine(line){
   let h = esc(line);
   h = h.replace(/\[([^\]\n]+)\]/g, '<span class="yl">$1</span>');
   h = h.replace(/\(([^()\n]*)\)/g, (m, inner) =>
-    (/^\s*В\s+КАДРЕ/i.test(inner) || inner.length > 24) ? '<span class="nt">(' + inner + ')</span>' : m);
+    (/^\s*(В\s+КАДРЕ|ON\s+SCREEN|IN\s+FRAME|B-?ROLL)/i.test(inner) || inner.length > 24) ? '<span class="nt">(' + inner + ')</span>' : m);
   return h;
 }
 function renderText(body){
@@ -256,7 +256,7 @@ function renderText(body){
     else if (line.startsWith("#")) out.push('<div class="sub">' + esc(line.replace(/^#+\s*/, "")) + '</div>');
     else out.push('<div class="ln">' + renderLine(line) + '</div>');
   }
-  out.push('<div class="end">— конец —</div>');
+  out.push('<div class="end">— end —</div>');
   return out.join("");
 }
 
@@ -312,9 +312,9 @@ function setPlaying(v){ playing = v; lastT = 0; $("rPlay").textContent = v ? "�
 function updateBar(){
   $("sVal").textContent = S.speed;
   $("rMirror").style.color = S.mirror ? "var(--y)" : "";
-  $("rCam").textContent = S.cam ? "Камера вкл" : "Камера выкл";
-  $("rSelf").textContent = "Я: " + ({mini:"окно", off:"скрыть", full:"весь экран"}[S.self]);
-  $("rFrame").textContent = "Кадр: " + (S.frame === "916" ? "9:16" : "как камера");
+  $("rCam").textContent = S.cam ? "Camera on" : "Camera off";
+  $("rSelf").textContent = "Me: " + ({mini:"window", off:"hidden", full:"full screen"}[S.self]);
+  $("rFrame").textContent = "Frame: " + (S.frame === "916" ? "9:16" : "as camera");
   for (const id of ["rSelf","rFrame","recbtn"]) $(id).classList.toggle("hide", !S.cam);
   $("frameinfo").classList.toggle("hide", !S.cam);
 }
@@ -396,7 +396,7 @@ async function startCam(){
     setTimeout(updateFrameInfo, 600);
   }catch(e){
     stream = null;
-    $("camerr").textContent = "Камера недоступна: " + (e.name || e.message) + ". Разрешите камеру и микрофон в настройках Safari или включите «Камера выкл».";
+    $("camerr").textContent = "Camera unavailable: " + (e.name || e.message) + ". Allow camera and microphone for this site in Safari settings, or switch to “Camera off”.";
     $("camerr").classList.remove("hide");
   }
 }
@@ -412,7 +412,7 @@ function outSize(){
 function updateFrameInfo(){
   if (!sv.videoWidth){ $("frameinfo").textContent = ""; return; }
   const [w, h] = outSize();
-  $("frameinfo").textContent = "камера " + sv.videoWidth + "×" + sv.videoHeight + " · кадр " + w + "×" + h;
+  $("frameinfo").textContent = "camera " + sv.videoWidth + "×" + sv.videoHeight + " · frame " + w + "×" + h;
 }
 function pickMime(){
   const c = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
@@ -445,7 +445,7 @@ $("recbtn").onclick = async () => {
   if (!$("count").classList.contains("hide")) return;
   if (!stream){ await startCam(); if (!stream) return; }
   const mime = pickMime();
-  if (mime === null){ alert("Этот браузер не умеет записывать видео."); return; }
+  if (mime === null){ alert("This browser cannot record video."); return; }
   setPlaying(false);
   const c = $("count"); c.classList.remove("hide");
   for (const n of [3, 2, 1]){ c.textContent = n; await new Promise(r => setTimeout(r, 1000)); }
@@ -467,7 +467,7 @@ function fileName(ext){
   const t = byId(curId), d = new Date();
   const p = n => String(n).padStart(2, "0");
   const stamp = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "-" + p(d.getMinutes());
-  const name = ((t && t.title) || "Суфлёр").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  const name = ((t && t.title) || "Teleprompter").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   return name + " " + stamp + "." + ext;
 }
 function finishRec(){
@@ -481,7 +481,7 @@ function finishRec(){
   const url = URL.createObjectURL(blob);
   $("afterVid").src = url; $("afterName").textContent = lastFile.name;
   const a = $("aDl"); a.href = url; a.download = lastFile.name;
-  const t = byId(curId); $("aShot").textContent = t && t.shot ? "✓ Уже отмечено «снято»" : "✓ Отметить «снято»";
+  const t = byId(curId); $("aShot").textContent = t && t.shot ? "✓ Already marked as recorded" : "✓ Mark as recorded";
   $("after").classList.remove("hide");
 }
 $("aSave").onclick = async () => {
@@ -493,7 +493,7 @@ $("aSave").onclick = async () => {
 };
 function closeAfter(){ $("after").classList.add("hide"); const v = $("afterVid"); v.pause(); if (v.src) URL.revokeObjectURL(v.src); v.removeAttribute("src"); }
 $("aAgain").onclick = () => { closeAfter(); pos = 0; applyPos(); };
-$("aShot").onclick = () => { const t = byId(curId); if (t && !t.shot){ t.shot = Date.now(); touch(t); } $("aShot").textContent = "✓ Отмечено «снято»"; };
+$("aShot").onclick = () => { const t = byId(curId); if (t && !t.shot){ t.shot = Date.now(); touch(t); } $("aShot").textContent = "✓ Marked as recorded"; };
 $("aLib").onclick = () => { closeAfter(); closeReader(); };
 
 /* ============================================================
@@ -537,7 +537,7 @@ function refreshSyncButtons(){
 let syncing = false, again = false, syncTimer = null;
 function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 700); }
 async function syncNow(){
-  if (!token){ setStatus("Синхронизация не подключена"); refreshSyncButtons(); return; }
+  if (!token){ setStatus("Sync not connected"); refreshSyncButtons(); return; }
   if (syncing){ again = true; return; }
   syncing = true;
   try{
@@ -545,24 +545,24 @@ async function syncNow(){
       const r = await fetch(API(), {headers:hdr(), cache:"no-store"});
       let remote = [], sha = null;
       if (r.status === 200){ const j = await r.json(); sha = j.sha; remote = j.content ? JSON.parse(b64dec(j.content) || "[]") : []; }
-      else if (r.status !== 404) throw new Error(r.status === 401 ? "токен не подходит (401)" : r.status === 403 ? "нет доступа (403)" : "GitHub ответил " + r.status);
+      else if (r.status !== 404) throw new Error(r.status === 401 ? "key not valid (401)" : r.status === 403 ? "no access (403)" : "GitHub replied " + r.status);
       if (!Array.isArray(remote)) remote = [];
       const merged = mergeLists(texts, remote);
       texts = merged; saveTexts();
       if (!$("lib").classList.contains("hide")) renderList();
       if (canon(merged) === canon(remote) && sha){ break; }
-      const body = {message:"Суфлёр: тексты обновлены", content:b64enc(JSON.stringify(merged, null, 1))};
+      const body = {message:"Teleprompter: scripts updated", content:b64enc(JSON.stringify(merged, null, 1))};
       if (sha) body.sha = sha;
       const p = await fetch(API(), {method:"PUT", headers:Object.assign({"Content-Type":"application/json"}, hdr()), body:JSON.stringify(body)});
       if (p.ok) break;
       if ((p.status === 409 || p.status === 422) && attempt < 3) continue;
-      if (p.status === 404) throw new Error("репозиторий " + repo + " не найден или у токена нет доступа");
-      throw new Error("не удалось сохранить (" + p.status + ")");
+      if (p.status === 404) throw new Error("repository " + repo + " not found or the key has no access");
+      throw new Error("could not save (" + p.status + ")");
     }
     const t = new Date();
-    setStatus("Синхронизация подключена · " + t.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), "ok");
+    setStatus("Sync connected · " + t.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}), "ok");
   }catch(e){
-    setStatus("Ошибка синхронизации: " + (e.message || e) + (navigator.onLine ? "" : " (нет интернета)"), "err");
+    setStatus("Sync error: " + (e.message || e) + (navigator.onLine ? "" : " (offline)"), "err");
   }finally{
     syncing = false; refreshSyncButtons();
     if (again){ again = false; scheduleSync(); }
@@ -573,17 +573,17 @@ window.addEventListener("online", syncNow);
 
 const connectLink = () => location.origin + location.pathname + "#k=" + encodeURIComponent(token) + "&r=" + encodeURIComponent(repo);
 $("bSync").onclick = syncNow;
-$("bUnlink").onclick = () => { if (!confirm("Отключить синхронизацию на этом устройстве? Тексты останутся.")) return; token = ""; localStorage.removeItem("prompter.token"); syncNow(); };
+$("bUnlink").onclick = () => { if (!confirm("Disconnect sync on this device? Your scripts stay here.")) return; token = ""; localStorage.removeItem("prompter.token"); syncNow(); };
 $("bCopy").onclick = async () => {
-  try{ await navigator.clipboard.writeText(connectLink()); alert("Скопировано. Откройте Суфлёр с экрана «Домой» и нажмите «Вставить подключение»."); }
-  catch(e){ alert("Не получилось скопировать."); }
+  try{ await navigator.clipboard.writeText(connectLink()); alert("Copied. Open Teleprompter from your Home Screen and tap “Paste connection”."); }
+  catch(e){ alert("Could not copy."); }
 };
 $("bPaste").onclick = async () => {
   let s = "";
-  try{ s = await navigator.clipboard.readText(); }catch(e){ s = prompt("Вставьте ссылку подключения") || ""; }
-  const m = s.match(/#(.+)$/); if (!m){ alert("В буфере нет ссылки подключения."); return; }
+  try{ s = await navigator.clipboard.readText(); }catch(e){ s = prompt("Paste the connection link") || ""; }
+  const m = s.match(/#(.+)$/); if (!m){ alert("No connection link in the clipboard."); return; }
   const p = new URLSearchParams(m[1]);
-  if (!p.get("k")){ alert("В буфере нет ссылки подключения."); return; }
+  if (!p.get("k")){ alert("No connection link in the clipboard."); return; }
   token = p.get("k"); LS.set("prompter.token", token);
   if (p.get("r")){ repo = p.get("r"); LS.set("prompter.repo", repo); }
   try{ await navigator.clipboard.writeText(""); }catch(e){}
@@ -591,9 +591,9 @@ $("bPaste").onclick = async () => {
 };
 $("bPhone").onclick = () => {
   const box = $("mbox");
-  box.innerHTML = '<h3 style="margin-top:0">Подключить телефон</h3><canvas id="qr"></canvas>' +
-    '<p>Наведите камеру iPhone на код и откройте ссылку в Safari. Ключ сохранится в телефоне и сразу исчезнет из адресной строки.</p>' +
-    '<button class="pri" id="mClose">Готово</button>';
+  box.innerHTML = '<h3 style="margin-top:0">Connect phone</h3><canvas id="qr"></canvas>' +
+    '<p>Point your iPhone camera at the code and open the link in Safari. The key is saved on the phone and removed from the address bar right away.</p>' +
+    '<button class="pri" id="mClose">Done</button>';
   $("modal").classList.remove("hide");
   drawQR($("qr"), connectLink());
   $("mClose").onclick = () => { $("modal").classList.add("hide"); box.innerHTML = ""; };
@@ -610,7 +610,7 @@ function qrMatrix(text){
   const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
   let ver = 1;
   for (; ver <= 20; ver++){ const cb = ver < 10 ? 8 : 16; if (4 + cb + data.length * 8 <= dataCw(ver) * 8) break; }
-  if (ver > 20) throw new Error("QR: слишком длинная ссылка");
+  if (ver > 20) throw new Error("QR: link too long");
   // bits
   const bits = [];
   const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
