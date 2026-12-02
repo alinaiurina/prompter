@@ -112,6 +112,8 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
   <input id="eTitle" placeholder="Title">
   <div class="row"><button class="pri" id="eSave">Save</button><button id="eCancel">Cancel</button></div>
   <textarea id="eBody" placeholder="Script text"></textarea>
+  <label class="hint" for="eCap" style="display:block;margin:14px 0 6px;font-weight:600;color:var(--fg)">Caption (post text)</label>
+  <textarea id="eCap" placeholder="Caption for Instagram, shown on your dashboard next to the Reel" style="min-height:22vh"></textarea>
   <p class="hint"># at the start of a line: section label (not read aloud)<br>[square brackets]: highlighted in yellow<br>(long notes in brackets) and (ON SCREEN: …): small grey</p>
 </div>
 
@@ -152,7 +154,7 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 
 <script>
 "use strict";
-const VERSION = "1.2";
+const VERSION = "1.3";
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -226,14 +228,14 @@ let editId = null;
 function show(v){ for (const id of ["lib","edit","read"]) $(id).classList.toggle("hide", id !== v); }
 function openEditor(id){
   editId = id; const t = id ? byId(id) : null;
-  $("eTitle").value = t ? t.title : ""; $("eBody").value = t ? t.body : "";
+  $("eTitle").value = t ? t.title : ""; $("eBody").value = t ? t.body : ""; $("eCap").value = t ? (t.caption || "") : "";
   show("edit"); if (!t) $("eTitle").focus();
 }
 $("eCancel").onclick = () => show("lib");
 $("eSave").onclick = () => {
-  const title = $("eTitle").value.trim() || "Untitled", body = $("eBody").value.replace(/\r\n?/g, "\n");
-  if (editId){ const t = byId(editId); t.title = title; t.body = body; touch(t); }
-  else { const t = {id:newId(), title, body, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
+  const title = $("eTitle").value.trim() || "Untitled", body = $("eBody").value.replace(/\r\n?/g, "\n"), caption = $("eCap").value.replace(/\r\n?/g, "\n").trim();
+  if (editId){ const t = byId(editId); t.title = title; t.body = body; t.caption = caption; touch(t); }
+  else { const t = {id:newId(), title, body, caption, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
   show("lib");
 };
 
