@@ -34,6 +34,7 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 .item .b{display:flex;gap:6px;flex-wrap:wrap}
 .item .b button{padding:7px 11px;font-size:14px}
 .item.shot{opacity:.42}
+.item.new{outline:2px solid var(--y);outline-offset:-2px}
 .item.shot .t::after{content:"  ✓ recorded";color:var(--green);font-size:13px;font-weight:500}
 #status{font-size:13px;color:var(--mut);margin-top:18px;line-height:1.5}
 #status.ok{color:var(--green)} #status.err{color:var(--red)}
@@ -154,7 +155,7 @@ textarea{min-height:55vh;resize:vertical;line-height:1.45}
 
 <script>
 "use strict";
-const VERSION = "1.3";
+const VERSION = "1.4";
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -186,13 +187,15 @@ function upsertByTitle(title, body){
    LIBRARY
    ============================================================ */
 function fmtDate(ms){ const d = new Date(ms); return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
+let justSaved = null;
 function renderList(){
-  const L = live().sort((a,b) => (!!a.shot - !!b.shot) || a.title.localeCompare(b.title, undefined, {numeric:true, sensitivity:"base"}));
+  // newest first (not recorded on top), so a script you just added is always the first card
+  const L = live().sort((a,b) => (!!a.shot - !!b.shot) || ((+b.updated || 0) - (+a.updated || 0)));
   const box = $("list"); box.innerHTML = "";
   if (!L.length){ box.innerHTML = '<div class="empty">No scripts yet. Tap “+ Script” or open files.</div>'; return; }
   for (const t of L){
     const el = document.createElement("div");
-    el.className = "item" + (t.shot ? " shot" : "");
+    el.className = "item" + (t.shot ? " shot" : "") + (t.id === justSaved ? " new" : "");
     const words = (t.body || "").split(/\s+/).filter(Boolean).length;
     el.innerHTML = '<div class="t"></div><div class="s"></div><div class="b">' +
       '<button class="pri" data-a="read">Read</button><button data-a="edit">Edit</button>' +
@@ -210,6 +213,8 @@ function renderList(){
     };
     box.appendChild(el);
   }
+  const nw = box.querySelector(".item.new");
+  if (nw && !$("lib").classList.contains("hide")) nw.scrollIntoView({block:"center"});
 }
 $("bNew").onclick = () => openEditor(null);
 $("bOpen").onclick = () => $("fileIn").click();
@@ -234,9 +239,11 @@ function openEditor(id){
 $("eCancel").onclick = () => show("lib");
 $("eSave").onclick = () => {
   const title = $("eTitle").value.trim() || "Untitled", body = $("eBody").value.replace(/\r\n?/g, "\n"), caption = $("eCap").value.replace(/\r\n?/g, "\n").trim();
-  if (editId){ const t = byId(editId); t.title = title; t.body = body; t.caption = caption; touch(t); }
-  else { const t = {id:newId(), title, body, caption, updated:Date.now(), shot:false, deleted:false}; texts.push(t); touch(t); }
-  show("lib");
+  let t;
+  if (editId){ t = byId(editId); t.title = title; t.body = body; t.caption = caption; }
+  else { t = {id:newId(), title, body, caption, updated:Date.now(), shot:false, deleted:false}; texts.push(t); }
+  justSaved = t.id; show("lib"); touch(t);
+  clearTimeout(window.__nt); window.__nt = setTimeout(() => { justSaved = null; renderList(); }, 4000);
 };
 
 /* ============================================================
